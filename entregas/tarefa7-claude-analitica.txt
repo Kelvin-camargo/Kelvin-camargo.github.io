@@ -1,0 +1,92 @@
+LLM 1 - Claude Opus 5.5 (Anthropic) - AVALIACAO ANALITICA (PROMPT 1)
+Data: 14/12/2026. Interface: agente Claude com acesso a um terminal, usado para ler o repositorio
+(commit fb0d3093c12421d08ab3fb595d20c29ba2442e65). Esforco: alto (padrao da sessao).
+Observacao de metodo: o modelo leu o codigo, o README, os logs versionados e os metadados dos
+arquivos Parquet. NAO executou o IWSHAP: a execucao foi bloqueada pela politica de seguranca do
+ambiente. A etapa de execucao fica para o Kelvin (passo 2 de prompts.txt).
+
+------------------------------------------------------------------------------------------
+SeloD - Artefatos Disponiveis
+(+) Codigo e dados em repositorio publico no GitHub (github.com/sf24-iwshap/sf24-iwshap).
+(+) O README descreve o objetivo da ferramenta (secao inicial "Ferramenta IWSHAP").
+(-) O README nao traz o titulo nem o resumo do artigo, exigidos pelas instrucoes de 2024.
+Conclusao: Recomendo a atribuicao do selo, com a ressalva de incluir titulo e resumo do artigo.
+(A falta e de forma: o objetivo e o repositorio estavel, que sao o essencial do selo, existem.)
+
+SeloF - Artefatos Funcionais
+(+) Lista de dependencias com versoes fixas (requirements.txt e README: pandas 2.2.2,
+    numpy 1.26.4, shap 0.45.1, xgboost 2.0.3, scikit-learn 1.5.0 etc.).
+(+) Linguagem e ambiente descritos: Python 3.12.3, Docker (Ubuntu 24.04 no Dockerfile),
+    ambiente de teste Ubuntu 22.04 / Ryzen 7 5800X / 64 GB.
+(+) Instrucoes de instalacao em tres formas (script demo, Docker, venv no Linux).
+(+) Exemplos de execucao com cada flag (secao "Executando a ferramenta").
+(-) README, linha 29: "cd sf24-IWSHAP". O clone cria "sf24-iwshap", e em Linux o comando
+    falha por causa da diferenca de maiusculas.
+(-) README, linhas 138-148: os exemplos do "dataset completo" usam
+    dataset/safe_dataset_full.parquet, que nao existe no repositorio (o arquivo se chama
+    dataset/safe_dataset.parquet). Esses tres comandos falham como estao escritos.
+(-) run_demo_app.sh exige exatamente Python 3.12.3 e aborta com qualquer outra versao.
+Conclusao: Recomendo a atribuicao do selo. Os exemplos com o dataset reduzido
+(dataset/safe_dataset.csv + attack_dataset_fabr.csv) tem todos os arquivos necessarios.
+Os erros de caminho afetam apenas os exemplos do dataset completo.
+
+SeloS - Artefatos Sustentaveis
+(+) Codigo organizado em funcoes com responsabilidade unica (load_data, split_data,
+    train_and_evaluate_model, calculate_feature_importance, evaluate_features,
+    plot_metrics, plot_shap_summary, main), em um unico arquivo de 330 linhas.
+(+) Docstrings nas funcoes (11 blocos de docstring em IWSHAP.py) e nomes legiveis.
+(+) As reivindicacoes do artigo sao localizaveis no codigo: ranking SHAP em
+    calculate_feature_importance (shap.TreeExplainer); laco IWSS em evaluate_features.
+(-) Nao ha testes automatizados nem CI.
+(-) evaluate_features escolhe as caracteristicas usando o conjunto de TESTE (X_test) e
+    reporta a metrica nesse mesmo conjunto. Isso tende a superestimar o desempenho.
+    E uma questao metodologica, a ser comunicada a coordenacao, mas tambem dificulta
+    a interpretacao das reivindicacoes.
+(-) Condicao "if f1 > best_f1_score or f1 == 0.0" (IWSHAP.py, perto da linha 191) aceita
+    caracteristicas que produzem F1 = 0. O log de exemplo mostra rodadas iniciais com F1 0.0.
+    O comportamento nao esta documentado.
+Conclusao: Recomendo a atribuicao do selo. O codigo e pequeno, legivel e documentado, e
+as ressalvas acima nao impedem compreender nem manter o artefato.
+
+SeloR - Experimentos Reprodutiveis
+Reivindicacoes principais do artigo e comando que as reproduziria:
+  R1 Baseline com 688 caracteristicas: F1 90,17% (ataque de suspensao).
+     Comando: nenhum comando do README usa o arquivo de suspensao completo
+     (attack_dataset_susp_2B0h_full.parquet). O comando mais proximo e o do "dataset completo",
+     que aponta para um arquivo inexistente.
+     Evidencia indireta: logs/Log_2024-06-25_13-20-41.txt tem "Baseline: F1-Score=0.9017...".
+  R2 IWSHAP atinge F1 91,9% na rodada 52 (suspensao).
+     Comando: o mesmo de R1. O mesmo log registra "Melhor F1 Score: 0.9186...", alcancado
+     na rodada 52, o que confere com o artigo.
+  R3 Reducao de ate 99,17% das caracteristicas (suspensao) e 95,93% (fabricacao).
+     Comando: nenhum. ATENCAO: o log de suspensao versionado termina com 16 caracteristicas
+     de 688, uma reducao de 97,7%, e nao de 99,17%. A execucao precisa verificar isso.
+  R4 Grafico SHAP com 2B0_MsgCount como caracteristica mais relevante.
+     Comando: flag -x. A primeira caracteristica do ranking no log e '2B0_MsgCount', o que
+     confere com o artigo.
+(+) Ha scripts e dados versionados (os arquivos Parquet completos tem 392.387 linhas e 690
+    colunas, coerente com o artigo).
+(+) Os logs versionados de execucoes anteriores conferem com R1, R2 e R4.
+(-) Nao ha secao que associe cada reivindicacao a um comando e a um resultado esperado.
+(-) Os comandos para o dataset completo apontam para um arquivo inexistente.
+(-) O exemplo de demonstracao usa o ataque de fabricacao reduzido. O log desse caso
+    (Log_2024-07-04) mostra F1 de 78,7%, sem relacao direta com os numeros do artigo.
+(-) Requisito de 32 GB de RAM para o dataset completo, sem estimativa de tempo de execucao.
+(-) A semente do XGBoost nao e fixada (so a divisao treino/teste usa random_state=42), e o
+    README nao informa se os resultados variam entre execucoes.
+Conclusao: Nao posso recomendar a atribuicao do selo, porque o README nao fornece instrucoes
+para reproduzir as reivindicacoes principais. Os comandos do dataset completo referenciam um
+arquivo inexistente, e a reducao de 99,17% nao e confirmada nem pelo log versionado. Essa
+decisao deve ser revista apos a execucao: se o comando corrigido reproduzir R1, R2 e R4, o
+selo pode ser recomendado com ressalvas.
+
+------------------------------------------------------------------------------------------
+TABELA-RESUMO (analitica)
+Selo | Decisao      | Confianca
+D    | Atribuir     | 85%
+F    | Atribuir     | 75%
+S    | Atribuir     | 70%
+R    | Nao atribuir | 55%  (depende da execucao)
+
+Selos oficialmente atribuidos no SBSeg 2024 (Artefato Destaque do CTA): D + F + R + S.
+Divergencia com o oficial: selo R.

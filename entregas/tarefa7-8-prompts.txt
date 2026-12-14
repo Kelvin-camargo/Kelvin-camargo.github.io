@@ -1,0 +1,87 @@
+PROMPTS DAS TAREFAS 7 E 8 (iguais para todas as LLMs)
+Artefato: IWSHAP (Salao de Ferramentas do SBSeg 2024)
+Repositorio: https://github.com/sf24-iwshap/sf24-iwshap   (commit avaliado: fb0d3093c12421d08ab3fb595d20c29ba2442e65)
+Artigo: https://sol.sbc.org.br/index.php/sbseg_estendido/article/view/30123
+Instrucoes oficiais de revisao (SBSeg 2024): https://doc-artefatos.github.io/sbseg2024/revinstrucoes.html
+
+Como usar: abra uma conversa NOVA em cada LLM. Anexe o PDF do artigo e o README.md e o
+IWSHAP.py do repositorio (ou cole o conteudo). Cole o PROMPT 1. Depois, na mesma conversa,
+rode o artefato voce mesmo (passo 2 abaixo), cole a saida e envie o PROMPT 2. Salve as
+respostas completas em respostas/<llm>_analitica.txt e respostas/<llm>_execucao.txt.
+
+==========================================================================================
+PROMPT 1 - AVALIACAO ANALITICA
+==========================================================================================
+Voce e revisor(a) do Comite Tecnico de Artefatos (CTA) do SBSeg 2024. Avalie o artefato
+IWSHAP (artigo e arquivos anexados), seguindo EXATAMENTE as instrucoes oficiais abaixo.
+
+INSTRUCOES OFICIAIS (SBSeg 2024):
+- SeloD (Disponivel): codigo e/ou dados em repositorio estavel (ex.: GitHub, GitLab);
+  README.md com documentacao minima: objetivo do artefato, titulo e resumo do artigo.
+- SeloF (Funcional): o programa e executavel e suas funcionalidades sao observaveis.
+  O README.md deve conter: (1) lista de dependencias; (2) versoes de dependencias,
+  linguagens e ambiente; (3) descricao do ambiente de execucao; (4) instrucoes de
+  instalacao e execucao; (5) um ou mais exemplos de execucao.
+- SeloS (Sustentavel): codigo modularizado, organizado e inteligivel: (1) documentacao do
+  codigo; (2) legibilidade minima; (3) possibilidade de identificar no artefato as
+  principais reivindicacoes do artigo.
+- SeloR (Reprodutivel): o revisor consegue reproduzir as principais reivindicacoes do
+  artigo: (1) instrucoes para executar e confirmar as reivindicacoes (graficos, tabelas);
+  (2) descricao do processo de execucao dos experimentos; (3) detalhes tecnicos do
+  ambiente quando aplicavel.
+- Formato do relatorio: para cada selo, uma linha com o nome do selo, seguida dos
+  criterios marcados com (+) quando atendidos e (-) quando nao atendidos, e uma conclusao
+  ("Recomendo a atribuicao do selo." ou "Nao posso recomendar a atribuicao do selo,
+  porque ..."). Linguagem precisa, impessoal e polida.
+
+TAREFA: faca APENAS a avaliacao analitica (sem executar nada). Para cada selo, e em
+especial para F e R:
+(a) indique se o selo deve ser atribuido;
+(b) liste as EVIDENCIAS concretas (arquivo, secao do README, linha/funcao do codigo,
+    trecho do artigo) que sustentam cada (+) e cada (-);
+(c) liste as reivindicacoes principais do artigo e diga, para cada uma, qual comando do
+    README a reproduziria (ou que nao ha comando).
+Ao final, de uma tabela-resumo: Selo | Decisao | Confianca (0-100%).
+
+==========================================================================================
+PASSO 2 - EXECUCAO (feita por voce, Kelvin, numa maquina sua)
+==========================================================================================
+  git clone https://github.com/sf24-iwshap/sf24-iwshap && cd sf24-iwshap
+  git checkout fb0d3093c12421d08ab3fb595d20c29ba2442e65
+  python3 -m venv .venv && source .venv/bin/activate      # Python 3.12
+  pip install -r requirements.txt
+  # exemplo do README (dataset reduzido, fabricacao):
+  /usr/bin/time -v python3 IWSHAP.py -s dataset/safe_dataset.csv -a dataset/attack_dataset_fabr.csv -x -n 2>&1 | tee exec_fabr.txt
+  # reivindicacao do artigo (ataque de suspensao). ATENCAO: o README cita
+  # dataset/safe_dataset_full.parquet, mas o arquivo no repositorio se chama
+  # dataset/safe_dataset.parquet. Registre isso como evidencia.
+  /usr/bin/time -v python3 IWSHAP.py -s dataset/safe_dataset.parquet -a dataset/attack_dataset_susp_2B0h_full.parquet -x 2>&1 | tee exec_susp.txt
+Guarde: exec_*.txt, os arquivos novos em logs/ e graphics/, tempo total e pico de memoria.
+
+==========================================================================================
+PROMPT 2 - AVALIACAO POR EXECUCAO (mesma conversa do PROMPT 1)
+==========================================================================================
+Executei o artefato seguindo o README. Abaixo estao os comandos exatos, as saidas e o
+ambiente (SO, CPU, RAM, versao do Python). [COLE AQUI exec_fabr.txt, exec_susp.txt,
+o final do log gerado e os nomes dos graficos gerados.]
+
+Com base nessas execucoes e nas mesmas instrucoes oficiais:
+(a) refaca o relatorio dos selos F e R no formato oficial ((+)/(-) e conclusao);
+(b) para cada reivindicacao principal do artigo, compare o valor do artigo com o valor
+    obtido (tabela: Reivindicacao | Artigo | Obtido | Confere?);
+(c) diga explicitamente quais conclusoes da sua avaliacao analitica a execucao CONFIRMOU
+    e quais CONTRADISSE, e por que;
+(d) tabela final: Selo | Decisao analitica | Decisao apos execucao | Confianca.
+
+==========================================================================================
+TAREFA 8 - VARIACOES (repetir PROMPT 1 e PROMPT 2 sem mudar o texto)
+==========================================================================================
+Mude UMA coisa por vez e registre exatamente a configuracao usada:
+  V1 (esforco maximo):   mesmo modelo da Tarefa 7, com raciocinio/esforco no maximo
+                         (ex.: Claude com extended thinking "max"; ChatGPT com o modelo
+                         de raciocinio em esforco "high"; Gemini com "thinking" maximo).
+  V2 (outra versao):     versao diferente do mesmo provedor (ex.: Claude Sonnet x Opus;
+                         GPT mini x GPT principal; Gemini Flash x Pro).
+  V3 (repeticao):        mesma configuracao da Tarefa 7, segunda execucao, para medir a
+                         variacao natural (sem isso nao da para saber se a V1/V2 mudou algo).
+Registre: provedor, modelo e versao exatos, nivel de esforco, data/hora, interface usada.
