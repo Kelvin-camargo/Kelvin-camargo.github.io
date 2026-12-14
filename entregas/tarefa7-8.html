@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarefas 7 e 8: avaliação do IWSHAP com múltiplas LLMs</title>
+<link rel="stylesheet" href="doc.css">
+</head>
+<body>
+<main>
+<p class="voltar"><a href="../">Voltar ao site de entregas</a></p>
+<h1>Tarefas 7 e 8: avaliação do IWSHAP com múltiplas LLMs</h1>
+<p class="quem">Kelvin Machado Camargo. Laboratório de Engenharia de Artefatos de Software, Unipampa, 2026/2. Relatório parcial.</p>
+
+<p><strong>Situação:</strong> a avaliação analítica da primeira LLM (Claude) está pronta. Faltam as avaliações do GPT e do Gemini e a execução do artefato. Os prompts estão em <a href="tarefa7-8-prompts.txt">tarefa7-8-prompts.txt</a> e a resposta completa do Claude em <a href="tarefa7-claude-analitica.txt">tarefa7-claude-analitica.txt</a>.</p>
+<p><strong>Resultado parcial:</strong> sem executar o artefato, a análise concorda com os selos oficiais D, F e S, mas não recomendou o R, que o artefato recebeu no evento. O motivo é que o README não liga as reivindicações do artigo a comandos, e os exemplos do dataset completo apontam para um arquivo que não existe.</p>
+
+<h2>Artefato escolhido</h2>
+<div class="rolar"><table>
+<tbody>
+<tr><th>Artigo</th><td><a href="https://sol.sbc.org.br/index.php/sbseg_estendido/article/view/30123">IWSHAP: Uma Ferramenta para Seleção Incremental de Características utilizando IWSS e SHAP</a>, Salão de Ferramentas do SBSeg 2024</td></tr>
+<tr><th>Repositório</th><td><a href="https://github.com/sf24-iwshap/sf24-iwshap">sf24-iwshap/sf24-iwshap</a>, commit fb0d3093</td></tr>
+<tr><th>Selos oficiais</th><td>D + F + R + S, Artefato Destaque (<a href="https://sbseg24.github.io/docs/sbseg24_cta_artefatos_destaque.pdf">declaração do CTA</a>)</td></tr>
+<tr><th>Instruções usadas</th><td><a href="https://doc-artefatos.github.io/sbseg2024/revinstrucoes.html">Instruções aos revisores, SBSeg 2024</a></td></tr>
+</tbody></table></div>
+
+<h2>Protocolo</h2>
+<p>Cada LLM recebe, numa conversa nova, o artigo, o README, o código e o mesmo prompt com as instruções oficiais (PROMPT 1, análise sem executar). Depois o artefato é executado e as saídas vão para a mesma conversa (PROMPT 2). Toda evidência citada por uma LLM é conferida no repositório.</p>
+<pre class="mermaid">
+flowchart TB
+  P[Mesmos prompts e instruções oficiais] --> C1[Claude - Anthropic] & C2[GPT - OpenAI] & C3[Gemini - Google]
+  C1 --> A1[Analítica] --> E1[Por execução]
+  C2 --> A2[Analítica] --> E2[Por execução]
+  C3 --> A3[Analítica] --> E3[Por execução]
+  X[Execução real do artefato] --> E1 & E2 & E3
+  E1 & E2 & E3 --> V[Conferir evidências no repositório]
+  V --> O[Comparar com os selos oficiais D+F+S+R]
+  O -. Tarefa 8: repetir com V1, V2, V3 .-> P
+</pre>
+
+<h2>Resultados da Tarefa 7</h2>
+<div class="rolar"><table>
+<thead><tr><th>LLM</th><th>D</th><th>F</th><th>S</th><th>R</th><th>Execução F</th><th>Execução R</th></tr></thead>
+<tbody>
+<tr><td>Claude Opus 5.5 (Anthropic)</td><td>Sim (85%)</td><td>Sim (75%)</td><td>Sim (70%)</td><td><strong>Não</strong> (55%)</td><td>a fazer</td><td>a fazer</td></tr>
+<tr><td>GPT (OpenAI)</td><td>a fazer</td><td>a fazer</td><td>a fazer</td><td>a fazer</td><td>a fazer</td><td>a fazer</td></tr>
+<tr><td>Gemini (Google)</td><td>a fazer</td><td>a fazer</td><td>a fazer</td><td>a fazer</td><td>a fazer</td><td>a fazer</td></tr>
+<tr><td><strong>Oficial, SBSeg 2024</strong></td><td>Sim</td><td>Sim</td><td>Sim</td><td>Sim</td><td></td><td></td></tr>
+</tbody></table></div>
+
+<h2>Evidências conferidas no repositório</h2>
+<ul>
+<li>README, linha 29: <code>cd sf24-IWSHAP</code>, mas o clone cria <code>sf24-iwshap</code>. No Linux o comando falha.</li>
+<li>README, linhas 138-148: os exemplos do dataset completo usam <code>dataset/safe_dataset_full.parquet</code>, que não existe. O arquivo se chama <code>safe_dataset.parquet</code>.</li>
+<li>O log versionado <code>logs/Log_2024-06-25_13-20-41.txt</code> confirma o baseline (F1 de 90,17%) e o melhor F1 (91,86% na rodada 52), como no artigo.</li>
+<li>O mesmo log termina com 16 de 688 características, uma redução de 97,7%, e não os 99,17% do artigo. Falta explicar a diferença.</li>
+<li><code>evaluate_features</code> escolhe as características e mede o desempenho no mesmo conjunto de teste.</li>
+<li>O README não traz título nem resumo do artigo, exigidos pelas instruções de 2024.</li>
+</ul>
+
+<h2>Tarefa 8: variações planejadas</h2>
+<ol>
+<li><strong>V1, esforço máximo:</strong> mesmo modelo, com o raciocínio no nível mais alto.</li>
+<li><strong>V2, outra versão:</strong> modelo diferente do mesmo provedor.</li>
+<li><strong>V3, repetição:</strong> a configuração da Tarefa 7 de novo, para medir a variação natural.</li>
+</ol>
+<p>A pergunta principal: com mais esforço ou outra versão, a LLM passa a recomendar o selo R? E isso se justifica pelas evidências da execução?</p>
+
+<h2>Conclusão parcial</h2>
+<p>Com uma LLM e só a análise do texto, a avaliação reproduz 3 dos 4 selos oficiais e é mais exigente que o comitê no selo R. Ainda não dá para dizer se esse rigor é acerto ou falso negativo: quem decide é a execução.</p>
+</main>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+</script>
+</body>
+</html>
