@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarefa 6: três processos de avaliação de artefatos comparados</title>
+<link rel="stylesheet" href="doc.css">
+</head>
+<body>
+<main>
+<p class="voltar"><a href="../">Voltar ao site de entregas</a></p>
+<h1>Tarefa 6: três processos de avaliação de artefatos comparados</h1>
+<p class="quem">Kelvin Machado Camargo. Laboratório de Engenharia de Artefatos de Software, Unipampa, 2026/2.</p>
+
+<p>Os três processos concedem selos parecidos (disponível, funcional, reprodutível), mas diferem em quem decide, em quando a avaliação acontece e no que é obrigatório. O ACM define os selos e deixa o processo para cada evento. O USENIX Security torna obrigatória a disponibilidade numa primeira fase. O CTA do SBSeg 2026 acrescenta um selo de sustentabilidade e uma rodada de resposta dos autores.</p>
+
+<h2>Processo 1: ACM Artifact Review and Badging v1.1</h2>
+<p>A política da ACM define o vocabulário e os selos, mas não fixa número de revisores, anonimato, momento em relação ao aceite nem formato de entrega. A participação é opcional (<a href="https://www.acm.org/publications/policies/artifact-review-and-badging-current">ACM v1.1</a>). Ela distingue <em>repetibilidade</em> (mesma equipe), <em>reprodutibilidade</em> (outra equipe, com os artefatos dos autores) e <em>replicabilidade</em> (outra equipe, com artefatos próprios). Em 2020, a ACM trocou os sentidos de "reproduced" e "replicated" para seguir a norma NISO (<a href="https://www.acm.org/publications/badging-terms">ACM</a>).</p>
+<ul>
+<li><strong>Artifacts Evaluated, Functional:</strong> documentado, consistente com o artigo, completo e executável. Não precisa ser público.</li>
+<li><strong>Artifacts Evaluated, Reusable:</strong> atende ao Functional e tem documentação e estrutura que facilitam o reuso.</li>
+<li><strong>Artifacts Available:</strong> depositado em repositório arquivístico público, com DOI. Página pessoal não vale. Não exige avaliação.</li>
+<li><strong>Results Reproduced e Results Replicated:</strong> outra equipe obteve os resultados principais, com ou sem os artefatos dos autores.</li>
+</ul>
+<pre class="mermaid">
+flowchart LR
+  A[Artigo + artefato] --> B[Evento define o processo<br/>revisores, prazos, formato]
+  B --> C[Artifacts Available<br/>arquivo com DOI, sem avaliação]
+  B --> D[Evaluated: Functional → Reusable<br/>documentado, completo, executável]
+  B --> E[Results: Reproduced / Replicated<br/>outra equipe obtém os resultados]
+</pre>
+<p class="nota">Os três selos são independentes; a forma de revisar é escolha de cada evento (EuroSys e SOSP usam um comitê de avaliação, o AEC, segundo a <a href="https://sysartifacts.github.io/eurosys2021/badges">descrição do EuroSys 2021</a>).</p>
+
+<h2>Processo 2: USENIX Security Artifact Evaluation (2025/2026)</h2>
+<p>A avaliação tem duas fases (<a href="https://secartifacts.github.io/usenixsec2025/instructions">instruções 2025</a>).</p>
+<ul>
+<li><strong>Fase 1, Artifacts Available (obrigatória):</strong> depois do aceite, os autores enviam pelo HotCRP um link permanente (Zenodo, FigShare, Dryad ou Software Heritage). GitHub e páginas pessoais não são aceitos. Se o artefato atrasar ou estiver fora das regras, <strong>o aceite do artigo é revogado</strong>.</li>
+<li><strong>Fase 2, Functional e Reproduced (opcional):</strong> os autores enviam um apêndice de até 3 páginas. Seguem cerca de quatro semanas de discussão single-blind com o comitê, depois a deliberação. A versão final precisa apontar para um arquivo permanente.</li>
+</ul>
+<pre class="mermaid">
+flowchart LR
+  A[Artigo aceito] --> B[Fase 1 obrigatória<br/>link permanente]
+  B --> C{Disponível?}
+  C -- sim --> D[Selo Available<br/>aceite mantido]
+  C -- não --> E[Aceite do artigo revogado]
+  D -- se os autores quiserem --> F[Fase 2 opcional<br/>apêndice de até 3 páginas]
+  F --> G[Discussão com o AEC<br/>cerca de 4 semanas]
+  G --> H[Deliberação<br/>Functional e/ou Reproduced]
+</pre>
+<p class="nota">Em 2026, o aceite passou a depender da disponibilidade já na submissão do artigo (<a href="https://www.usenix.org/node/315295">chamada 2026</a>).</p>
+
+<h2>Processo 3: SBSeg 2026, Comitê Técnico de Artefatos (CTA)</h2>
+<p>O CTA avalia, depois do aceite, os artefatos que se candidatam, e concede até quatro selos (<a href="https://doc-artefatos.github.io/sbseg2026/print.html">doc-artefatos SBSeg 2026</a>).</p>
+<ul>
+<li><strong>SeloD, Disponível:</strong> repositório público estável (GitHub e GitLab são aceitos) com README mínimo.</li>
+<li><strong>SeloF, Funcional:</strong> o revisor executa e observa as funcionalidades. O README lista dependências, versões, ambiente, instalação e um exemplo mínimo.</li>
+<li><strong>SeloS, Sustentável:</strong> código modular, documentado e legível, em que as reivindicações do artigo são localizáveis.</li>
+<li><strong>SeloR, Reprodutível:</strong> o revisor reproduz as reivindicações principais, de preferência com scripts.</li>
+</ul>
+<p>O README segue um modelo de 10 seções obrigatórias. A avaliação tem submissão, rodada 1 (cada revisor executa e relata por selo), réplica dos autores numa carta e rodada 2, que decide os selos. Na plataforma usada na disciplina, entra antes uma leitura e uma execução por IA, com no máximo duas execuções.</p>
+<pre class="mermaid">
+flowchart LR
+  A[Artigo aceito] --> B[Submissão<br/>README de 10 seções]
+  B -.-> C[Leitura e execução por IA<br/>só na plataforma da disciplina]
+  C -. nova versão, máx. 2 vezes .-> C
+  C --> D[Rodada 1<br/>revisores executam e relatam por selo]
+  D --> E[Réplica dos autores<br/>carta de resposta]
+  E --> F[Rodada 2: decisão<br/>selos D, F, S e R]
+</pre>
+<p class="nota">A réplica entre as rodadas é o que distingue o CTA: o autor corrige antes da decisão.</p>
+
+<h2>Tabela comparativa</h2>
+<div class="rolar"><table>
+<thead><tr><th>Característica</th><th>ACM v1.1</th><th>USENIX Security 2025/26</th><th>SBSeg 2026 (CTA)</th></tr></thead>
+<tbody>
+<tr><td>Natureza</td><td>Política de selos; o processo fica com cada evento</td><td>Processo completo do evento</td><td>Processo completo do evento</td></tr>
+<tr><td>Participação</td><td>Opcional</td><td>Disponibilidade obrigatória; Functional e Reproduced opcionais</td><td>Opcional (obrigatória no Salão de Ferramentas)</td></tr>
+<tr><td>Selos</td><td>Available; Functional; Reusable; Reproduced; Replicated</td><td>Available; Functional; Reproduced</td><td>D; F; S (Sustentável); R</td></tr>
+<tr><td>Repositório para "Disponível"</td><td>Arquivo com DOI; página pessoal não</td><td>Só arquivo permanente; GitHub não</td><td>GitHub ou GitLab aceitos</td></tr>
+<tr><td>Momento</td><td>Antes ou depois da publicação</td><td>Fase 1 antes do camera-ready; Fase 2 depois</td><td>Depois do aceite</td></tr>
+<tr><td>Interação com autores</td><td>Não definida</td><td>Cerca de 4 semanas de discussão no HotCRP</td><td>Perguntas no HotCRP e carta de réplica entre rodadas</td></tr>
+<tr><td>Etapas de decisão</td><td>Não definidas</td><td>Fase 1, depois deliberação da Fase 2</td><td>Rodada 1, réplica, rodada 2</td></tr>
+<tr><td>Documento exigido</td><td>Não definido</td><td>Apêndice de até 3 páginas, publicado nos anais</td><td>README com 10 seções obrigatórias</td></tr>
+<tr><td>Consequência de falhar</td><td>Não recebe o selo</td><td>Na Fase 1, o aceite do artigo é revogado</td><td>Não recebe o selo</td></tr>
+<tr><td>Sustentabilidade do código</td><td>Parcial (Reusable)</td><td>Não avaliada</td><td>Selo próprio (SeloS)</td></tr>
+<tr><td>Uso de IA na avaliação</td><td>Não previsto</td><td>Não previsto</td><td>Na plataforma da disciplina: leitura e execução prévia por IA</td></tr>
+</tbody></table></div>
+<p><strong>Semelhanças:</strong> os três separam existir (disponível), rodar (funcional) e confirmar resultados (reproduzido), e nos três o revisor executa o artefato, não só lê o código.</p>
+<p><strong>Vantagens e limitações.</strong> ACM: vocabulário comum e preciso, mas sem processo definido o mesmo selo pode valer coisas diferentes em eventos diferentes. USENIX: o arquivo permanente garante que o artefato não some, mas custa caro aos autores e a ameaça de revogar o aceite pressiona prazos. SBSeg: a réplica permite corrigir antes da decisão e o SeloS premia o código bem feito, mas aceitar GitHub como "disponível" não garante permanência.</p>
+
+<h2>Conclusão</h2>
+<p>O USENIX é o mais rigoroso quanto à permanência do artefato, o SBSeg é o mais completo quanto à qualidade do código e o ACM é a base conceitual dos dois. Para um artefato brasileiro que também mire eventos internacionais, o caminho mais seguro é seguir o README de 10 seções do CTA e arquivar a versão avaliada no Zenodo com DOI, o que atende ao SeloD, ao Available da ACM e à Fase 1 do USENIX ao mesmo tempo.</p>
+
+<h2>Uso de IA</h2>
+<p>A pesquisa, a leitura das fontes, os fluxogramas e o rascunho da tabela foram feitos com o Claude Opus 5.5 (Anthropic), a partir das páginas oficiais citadas acima. As afirmações da tabela foram conferidas nessas páginas.</p>
+</main>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+</script>
+</body>
+</html>
