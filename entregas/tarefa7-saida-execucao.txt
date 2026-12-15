@@ -1,0 +1,49 @@
+SAIDA DA EXECUCAO DO IWSHAP (Google Colab, 14/12/2026)
+Repositorio: https://github.com/sf24-iwshap/sf24-iwshap, commit fb0d3093c12421d08ab3fb595d20c29ba2442e65
+Instalacao: pip install -r requirements.txt (versoes fixadas do README), sem erros.
+
+== AMBIENTE
+Google Colab (gratuito), Python 3.13.18 (o README pede 3.12.3), 2 CPUs, 12 GB de RAM.
+OBS: o README manda "cd sf24-IWSHAP", mas a pasta criada pelo git clone se chama sf24-iwshap.
+
+== EXEC 1: dataset reduzido, ataque de fabricacao (exemplo do README)
+$ python IWSHAP.py -s dataset/safe_dataset.csv -a dataset/attack_dataset_fabr.csv -x -n
+Iniciando a ferramenta IWSHAP
+Lendo datasets..
+Treinando o modelo..
+Calculando a importancia das features..
+Iniciando o processo IWSHAP..
+Fazendo a plotagem dos graficos de metricas..
+Salvando o novo dataset reduzido..
+Processo finalizado!
+Melhores features finais:  ['260_TQI_MIN', '260_ENG_STAT', '080_CF_Ems_Alive', '162_Clutch_Driving_Tq', '081_CF_Ems_Alive2', '113_CF_Tcu_Alive3', '260_AliveCounter', '58B_CF_Lca_IndLeft', '58B_CF_Lca_IndRight', '541_CF_Gway_TurnSigRh', '549_BAT_SOC']
+Melhor F1 Score:  0.8095238095238095
+-- log Log_2026-12-14_21-46-09.txt
+Baseline: F1-Score=0.8033126293995859, Recall=0.8719101123595505, Precision=0.744721689059501
+Rodadas: 688
+Melhor resultado: F1 0.8095, Recall 0.8787, Precision 0.7505, com 11 de 688 caracteristicas.
+(Para comparacao: o log versionado no repositorio para este mesmo comando, Log_2024-07-04_13-59-15.txt,
+registra Baseline F1 = 0.7945. Os valores mudaram entre execucoes.)
+Arquivos gerados: graphic_summary_plot_2026-12-14_21-46-09.png, graphic_metrics_2026-12-14_21-46-09.png,
+reduced-datas/dataset_reduced_2026-12-14_21-46-09.csv
+O dataset reduzido gerado NAO tem a coluna "label".
+Tempo total: 2m45s
+
+== EXEC 2: dataset completo, ataque de suspensao (reivindicacao principal do artigo)
+OBS: o README usa dataset/safe_dataset_full.parquet, que nao existe no repositorio; usei dataset/safe_dataset.parquet.
+$ python IWSHAP.py -s dataset/safe_dataset.parquet -a dataset/attack_dataset_susp_2B0h_full.parquet -x
+Resultado: o processo foi morto por falta de memoria apos cerca de 27 segundos
+(bash: "Killed", codigo de saida 137), antes de terminar a primeira etapa. O log ficou vazio (0 rodadas).
+safe_dataset.parquet: 392387 linhas, 690 colunas. O README pede 32 GB de RAM para o dataset completo;
+o ambiente tinha 12 GB. Portanto, as reivindicacoes do dataset completo (F1 90,17% no baseline,
+91,9% na rodada 52, reducao de 99,17%) NAO puderam ser verificadas por execucao.
+
+== EXEC 3: dataset reduzido, ataque de suspensao (mesmo ataque do artigo, versao pequena)
+$ python IWSHAP.py -s dataset/safe_dataset.csv -a dataset/attack_dataset_susp.csv
+Processo finalizado!
+Melhores features finais:  ['2B0_MsgCount', '2B0_SAS_Angle']
+Melhor F1 Score:  0.6356932153392331
+Baseline: F1-Score=0.48372093023255813, Recall=0.48259860788863107, Precision=0.48484848484848486
+Rodadas: 688
+Melhor resultado com 2 de 688 caracteristicas; a primeira do ranking SHAP foi 2B0_MsgCount.
+Tempo total: 1m31s

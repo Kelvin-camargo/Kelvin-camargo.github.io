@@ -10,10 +10,9 @@
 <main>
 <p class="voltar"><a href="../">Voltar ao site de entregas</a></p>
 <h1>Tarefas 7 e 8: avaliação do IWSHAP com múltiplas LLMs</h1>
-<p class="quem">Kelvin Machado Camargo. Laboratório de Engenharia de Artefatos de Software, Unipampa, 2026/2. Relatório parcial.</p>
+<p class="quem">Kelvin Machado Camargo. Laboratório de Engenharia de Artefatos de Software, Unipampa, 2026/2. Tarefa 7 concluída; Tarefa 8 planejada.</p>
 
-<p><strong>Situação:</strong> a avaliação analítica da primeira LLM (Claude) está pronta. Faltam as avaliações do GPT e do Gemini e a execução do artefato. Os prompts estão em <a href="tarefa7-8-prompts.txt">tarefa7-8-prompts.txt</a> e a resposta completa do Claude em <a href="tarefa7-claude-analitica.txt">tarefa7-claude-analitica.txt</a>.</p>
-<p><strong>Resultado parcial:</strong> sem executar o artefato, a análise concorda com os selos oficiais D, F e S, mas não recomendou o R, que o artefato recebeu no evento. O motivo é que o README não liga as reivindicações do artigo a comandos, e os exemplos do dataset completo apontam para um arquivo que não existe.</p>
+<p><strong>Resumo:</strong> três LLMs avaliaram o IWSHAP com as instruções oficiais do SBSeg 2024, primeiro só lendo o material e depois com a saída de uma execução real. As três concordaram com o comitê no selo F e as três negaram o selo R, que o artefato recebeu no evento. O experimento principal do artigo não rodou no ambiente disponível (12 GB de RAM; o README pede 32 GB), então nenhuma delas pôde confirmar os números do artigo.</p>
 
 <h2>Artefato escolhido</h2>
 <div class="rolar"><table>
@@ -38,24 +37,49 @@ flowchart TB
   O -. Tarefa 8: repetir com V1, V2, V3 .-> P
 </pre>
 
-<h2>Resultados da Tarefa 7</h2>
+<h2>Execução do artefato</h2>
+<p>Feita no Google Colab gratuito (Python 3.13.18, 2 CPUs, 12 GB de RAM), com as dependências do <code>requirements.txt</code>. A mesma saída foi enviada às três LLMs: <a href="tarefa7-saida-execucao.txt">tarefa7-saida-execucao.txt</a>.</p>
 <div class="rolar"><table>
-<thead><tr><th>LLM</th><th>D</th><th>F</th><th>S</th><th>R</th><th>Execução F</th><th>Execução R</th></tr></thead>
+<thead><tr><th>Execução</th><th>Resultado</th></tr></thead>
 <tbody>
-<tr><td>Claude Opus 5.5 (Anthropic)</td><td>Sim (85%)</td><td>Sim (75%)</td><td>Sim (70%)</td><td><strong>Não</strong> (55%)</td><td>a fazer</td><td>a fazer</td></tr>
-<tr><td>GPT (OpenAI)</td><td>a fazer</td><td>a fazer</td><td>a fazer</td><td>a fazer</td><td>a fazer</td><td>a fazer</td></tr>
-<tr><td>Gemini (Google)</td><td>a fazer</td><td>a fazer</td><td>a fazer</td><td>a fazer</td><td>a fazer</td><td>a fazer</td></tr>
-<tr><td><strong>Oficial, SBSeg 2024</strong></td><td>Sim</td><td>Sim</td><td>Sim</td><td>Sim</td><td></td><td></td></tr>
+<tr><td>Exemplo do README: dataset reduzido, ataque de fabricação</td><td>Rodou em 2m45s. F1 de 80,3% (baseline) para 80,95% com 11 de 688 características. O dataset reduzido sai sem a coluna <code>label</code>.</td></tr>
+<tr><td>Experimento do artigo: dataset completo, ataque de suspensão</td><td>Encerrado por falta de memória em 27 s (código 137). Os números do artigo não puderam ser conferidos.</td></tr>
+<tr><td>Mesmo ataque, dataset reduzido</td><td>Rodou em 1m31s. F1 de 48,4% para 63,6% com 2 características; a primeira do ranking SHAP foi <code>2B0_MsgCount</code>, como no artigo.</td></tr>
 </tbody></table></div>
+<p>O baseline do exemplo do README deu 80,3%; o log do repositório, para o mesmo comando, registra 79,5%. O código só fixa a semente da divisão treino/teste, não a do XGBoost.</p>
+
+<h2>Resultados da Tarefa 7</h2>
+<p>Análise = só lendo artigo, README e código (PROMPT 1). Execução = depois de receber a saída acima (PROMPT 2). Entre parênteses, a confiança declarada pela LLM.</p>
+<div class="rolar"><table>
+<thead><tr><th>LLM</th><th>D</th><th>F</th><th>S</th><th>R</th><th>F após execução</th><th>R após execução</th><th>Selos iguais ao oficial</th></tr></thead>
+<tbody>
+<tr><td>Claude Opus 5.5 (Anthropic)</td><td>Sim (85%)</td><td>Sim (75%)</td><td>Sim (70%)</td><td>Não (55%)</td><td>Sim (90%)</td><td>Não (65%)</td><td>3 de 4</td></tr>
+<tr><td>Gemini (Google)</td><td>Não (95%)</td><td>Sim (90%)</td><td>Sim (85%)</td><td>Não (85%)</td><td>Sim (95%)</td><td>Não (95%)</td><td>2 de 4</td></tr>
+<tr><td>ChatGPT (OpenAI)</td><td>Não (97%)</td><td>Sim (94%)</td><td>Não (85%)</td><td>Não (96%)</td><td>Sim (98%)</td><td>Não (99%)</td><td>1 de 4</td></tr>
+<tr><td><strong>Oficial, SBSeg 2024</strong></td><td>Sim</td><td>Sim</td><td>Sim</td><td>Sim</td><td></td><td></td><td></td></tr>
+</tbody></table></div>
+<p>Respostas completas do Claude: <a href="tarefa7-claude-analitica.txt">análise</a> e <a href="tarefa7-claude-execucao.txt">execução</a>. As respostas completas do ChatGPT e do Gemini (análise e execução de cada um) seguem em anexo no e-mail de entrega. Prompts: <a href="tarefa7-8-prompts.txt">tarefa7-8-prompts.txt</a>.</p>
+
+<h2>O que se aprende comparando as três</h2>
+<ul>
+<li><strong>Selo R:</strong> unanimidade contra o comitê. As três justificam igual: o README não liga cada reivindicação a um comando e a um valor esperado, e o experimento principal não foi reproduzido. Para o comitê, que provavelmente rodou numa máquina com memória suficiente, os números conferiram. A diferença está mais no ambiente de quem avalia do que no artefato.</li>
+<li><strong>Selo D:</strong> GPT e Gemini aplicaram a letra da instrução (o README não traz título e resumo do artigo) e negaram. O Claude viu a mesma falta, mas a tratou como ressalva.</li>
+<li><strong>Selo S:</strong> só o ChatGPT negou, por entender que o código deveria permitir acompanhar também os experimentos comparativos do artigo.</li>
+<li><strong>Acesso ao material:</strong> nenhuma LLM abriu o PDF do artigo. O ChatGPT avisou e usou outro artigo do IWSHAP nos anais; o Gemini usou só o resumo. Isso muda as reivindicações que cada uma avaliou (99,17% contra "cerca de 90%").</li>
+<li><strong>Achados verdadeiros:</strong> o Gemini foi o único a apontar, só lendo o código, que o dataset reduzido sai sem a coluna <code>label</code>; a execução confirmou. Também explicou corretamente o problema da condição <code>f1 == 0.0</code>.</li>
+<li><strong>Erros das LLMs:</strong> o Gemini disse que o <code>IWSHAP.py</code> tem 254 linhas (tem 330) e citou números de linha errados (por exemplo, <code>XGBClassifier</code> nas linhas 86, 137 e 206; estão em 111, 177 e 270). O ChatGPT se contradisse: no texto recomendou o selo D e na tabela final o negou.</li>
+<li><strong>Efeito da execução:</strong> nenhuma LLM mudou de decisão depois da execução; todas aumentaram a confiança. A execução serviu para confirmar os erros do README e para mostrar que os resultados variam entre execuções.</li>
+</ul>
 
 <h2>Evidências conferidas no repositório</h2>
 <ul>
-<li>README, linha 29: <code>cd sf24-IWSHAP</code>, mas o clone cria <code>sf24-iwshap</code>. No Linux o comando falha.</li>
-<li>README, linhas 138-148: os exemplos do dataset completo usam <code>dataset/safe_dataset_full.parquet</code>, que não existe. O arquivo se chama <code>safe_dataset.parquet</code>.</li>
-<li>O log versionado <code>logs/Log_2024-06-25_13-20-41.txt</code> confirma o baseline (F1 de 90,17%) e o melhor F1 (91,86% na rodada 52), como no artigo.</li>
-<li>O mesmo log termina com 16 de 688 características, uma redução de 97,7%, e não os 99,17% do artigo. Falta explicar a diferença.</li>
+<li>README, linha 29: <code>cd sf24-IWSHAP</code>, mas o clone cria <code>sf24-iwshap</code>. Confirmado na execução.</li>
+<li>README, linhas 138-148: os exemplos do dataset completo usam <code>dataset/safe_dataset_full.parquet</code>, que não existe. Confirmado na execução.</li>
+<li><code>IWSHAP.py</code>, linha 217: o dataset reduzido é salvo com <code>df[best_features]</code>, sem a coluna <code>label</code>. Confirmado na execução.</li>
+<li><code>IWSHAP.py</code>, linha 191: <code>if f1 &gt; best_f1_score or f1 == 0.0</code> aceita uma rodada com F1 zero como "melhor" e pode apagar o melhor resultado anterior.</li>
+<li><code>IWSHAP.py</code>, linha 94: só a divisão treino/teste tem semente (<code>random_state=42</code>).</li>
+<li>O log versionado <code>logs/Log_2024-06-25_13-20-41.txt</code> confirma o baseline (90,17%) e o melhor F1 (91,86% na rodada 52) do artigo, mas termina com 16 de 688 características (redução de 97,7%), e não os 99,17% do artigo.</li>
 <li><code>evaluate_features</code> escolhe as características e mede o desempenho no mesmo conjunto de teste.</li>
-<li>O README não traz título nem resumo do artigo, exigidos pelas instruções de 2024.</li>
 </ul>
 
 <h2>Tarefa 8: variações planejadas</h2>
@@ -64,10 +88,10 @@ flowchart TB
 <li><strong>V2, outra versão:</strong> modelo diferente do mesmo provedor.</li>
 <li><strong>V3, repetição:</strong> a configuração da Tarefa 7 de novo, para medir a variação natural.</li>
 </ol>
-<p>A pergunta principal: com mais esforço ou outra versão, a LLM passa a recomendar o selo R? E isso se justifica pelas evidências da execução?</p>
+<p>Os prompts e a saída da execução são os mesmos da Tarefa 7. A pergunta principal: com mais esforço ou outra versão, alguma LLM passa a recomendar o selo R, ou o selo D muda?</p>
 
-<h2>Conclusão parcial</h2>
-<p>Com uma LLM e só a análise do texto, a avaliação reproduz 3 dos 4 selos oficiais e é mais exigente que o comitê no selo R. Ainda não dá para dizer se esse rigor é acerto ou falso negativo: quem decide é a execução.</p>
+<h2>Conclusão da Tarefa 7</h2>
+<p>As três LLMs produziram relatórios no formato oficial e encontraram problemas reais no README. Mas divergiram entre si em dois dos quatro selos, erraram detalhes verificáveis (linhas, tamanho do arquivo) e nenhuma reproduziu a decisão do comitê no selo R. A LLM serve como um primeiro revisor útil, desde que cada evidência citada seja conferida no repositório e que a execução seja feita em hardware compatível com o artefato.</p>
 </main>
 <script type="module">
 import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";

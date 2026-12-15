@@ -1,0 +1,74 @@
+LLM 1 - Claude Opus 5.5 (Anthropic) - AVALIACAO POR EXECUCAO (PROMPT 2)
+Data: 14/12/2026. Entrada: a mesma saida de execucao enviada ao GPT e ao Gemini
+(tarefa7-saida-execucao.txt, Google Colab, Python 3.13.18, 2 CPUs, 12 GB de RAM).
+Observacao de metodo: diferente do GPT e do Gemini, o Claude foi o agente que preparou e
+acompanhou a execucao no Colab, entao ja conhecia o repositorio antes do PROMPT 2.
+
+------------------------------------------------------------------------------------------
+(a) RELATORIO DOS SELOS F E R APOS A EXECUCAO
+
+SeloF - Artefatos Funcionais
+(+) As dependencias com versoes fixadas foram instaladas sem erro (pip install -r requirements.txt).
+(+) O exemplo do README com o dataset reduzido (EXEC 1) executou ate o fim em 2m45s e gerou
+    log, dois graficos e o dataset reduzido; as flags -x e -n funcionaram como documentado.
+(+) Um segundo cenario (ataque de suspensao reduzido, EXEC 3) tambem executou ate o fim.
+(+) O requisito de memoria do README (32 GB para o dataset completo, 8 GB para o reduzido) se
+    mostrou correto: o reduzido rodou em 12 GB e o completo nao.
+(-) "cd sf24-IWSHAP" falha: a pasta criada se chama sf24-iwshap.
+(-) Os exemplos do dataset completo usam dataset/safe_dataset_full.parquet, que nao existe.
+(-) O dataset reduzido gerado com -n nao tem a coluna "label" (IWSHAP.py, linha 217:
+    df[best_features]), entao nao serve para treinar um novo modelo sem ajuste manual.
+Conclusao: Recomendo a atribuicao do selo. As funcionalidades principais foram observadas em
+dois cenarios; os problemas acima sao de documentacao e de uma saida secundaria.
+
+SeloR - Experimentos Reprodutiveis
+(+) O ambiente esta descrito (versoes, Python, Docker, hardware), e a execucao confirmou que
+    a limitacao de memoria documentada e real.
+(+) A reivindicacao qualitativa de que 2B0_MsgCount e a caracteristica mais relevante no
+    ataque de suspensao foi observada (EXEC 3, dataset reduzido).
+(-) As reivindicacoes quantitativas principais (baseline 90,17%, F1 91,9% na rodada 52,
+    reducao de 99,17%) dependem do dataset completo, que nao executou com 12 GB.
+(-) O comando documentado para o dataset completo nao funciona como escrito (arquivo inexistente).
+(-) Resultados variam entre execucoes: baseline F1 de 0,8033 nesta execucao contra 0,7945 no
+    log versionado para o mesmo comando. So a divisao treino/teste tem semente
+    (random_state=42, linha 94); o XGBClassifier nao tem. Isso nao e documentado.
+(-) Nao ha secao que associe cada reivindicacao a um comando e a um valor esperado.
+Conclusao: Nao posso recomendar a atribuicao do selo, porque as reivindicacoes quantitativas
+principais nao foram reproduzidas neste ambiente e o comando documentado para reproduzi-las
+referencia um arquivo inexistente. A decisao pode mudar com uma execucao em maquina com
+32 GB ou mais: o log versionado (Log_2024-06-25_13-20-41.txt) registra os valores do artigo.
+
+------------------------------------------------------------------------------------------
+(b) REIVINDICACOES: ARTIGO x OBTIDO
+Reivindicacao                          | Artigo        | Obtido                          | Confere?
+Baseline F1, suspensao, completo       | 90,17%        | nao executou (memoria)          | Nao verificado
+Melhor F1, suspensao, completo         | 91,9% (r. 52) | nao executou (memoria)          | Nao verificado
+Reducao de caracteristicas, suspensao  | 99,17%        | completo nao executou; reduzido:| Nao verificado
+                                       |               | 2 de 688 (99,71%), outro dataset|
+2B0_MsgCount como mais relevante       | sim           | sim (EXEC 3, reduzido)          | Sim (qualitativo)
+IWSHAP melhora o baseline              | sim           | +0,6 p.p. (fabr.), +15,2 p.p.   | Sim (qualitativo,
+                                       |               | (susp.), datasets reduzidos     | datasets reduzidos)
+
+------------------------------------------------------------------------------------------
+(c) O QUE A EXECUCAO CONFIRMOU E CONTRADISSE NA AVALIACAO ANALITICA
+Confirmou:
+- Os dois erros de caminho do README (cd com caixa errada e parquet inexistente).
+- Que os exemplos do dataset reduzido tem todos os arquivos necessarios (base do selo F).
+- Que a semente do XGBoost nao e fixada: os valores mudaram entre execucoes.
+- Que o selo R depende da execucao do dataset completo, e que ela nao e trivial (32 GB).
+Contradisse ou corrigiu:
+- A analise dizia que run_demo_app.sh exige exatamente Python 3.12.3. Isso continua verdade
+  para o script, mas a instalacao manual funcionou em Python 3.13.18: a restricao e do script,
+  nao das dependencias.
+- A analise nao tinha notado que o dataset reduzido sai sem a coluna "label". Esse defeito foi
+  apontado primeiro pelo Gemini e confirmado na execucao.
+Nao foi possivel avaliar: a reducao de 97,7% x 99,17% observada no log versionado continua
+sem explicacao, porque o dataset completo nao executou.
+
+------------------------------------------------------------------------------------------
+(d) TABELA FINAL
+Selo | Decisao analitica | Decisao apos execucao | Confianca
+D    | Atribuir          | Atribuir (nao muda)   | 85%
+F    | Atribuir          | Atribuir              | 90%
+S    | Atribuir          | Atribuir (nao muda)   | 70%
+R    | Nao atribuir      | Nao atribuir          | 65% (mudaria com execucao em 32 GB)
