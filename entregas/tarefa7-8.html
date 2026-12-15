@@ -10,7 +10,7 @@
 <main>
 <p class="voltar"><a href="../">Voltar ao site de entregas</a></p>
 <h1>Tarefas 7 e 8: avaliação do IWSHAP com múltiplas LLMs</h1>
-<p class="quem">Kelvin Machado Camargo. Laboratório de Engenharia de Artefatos de Software, Unipampa, 2026/2. Tarefa 7 concluída; Tarefa 8 planejada.</p>
+<p class="quem">Kelvin Machado Camargo. Laboratório de Engenharia de Artefatos de Software, Unipampa, 2026/2. Tarefas 7 e 8 concluídas.</p>
 
 <p><strong>Resumo:</strong> três LLMs avaliaram o IWSHAP com as instruções oficiais do SBSeg 2024, primeiro só lendo o material e depois com a saída de uma execução real. As três concordaram com o comitê no selo F e as três negaram o selo R, que o artefato recebeu no evento. O experimento principal do artigo não rodou no ambiente disponível (12 GB de RAM; o README pede 32 GB), então nenhuma delas pôde confirmar os números do artigo.</p>
 
@@ -82,16 +82,43 @@ flowchart TB
 <li><code>evaluate_features</code> escolhe as características e mede o desempenho no mesmo conjunto de teste.</li>
 </ul>
 
-<h2>Tarefa 8: variações planejadas</h2>
-<ol>
-<li><strong>V1, esforço máximo:</strong> mesmo modelo, com o raciocínio no nível mais alto.</li>
-<li><strong>V2, outra versão:</strong> modelo diferente do mesmo provedor.</li>
-<li><strong>V3, repetição:</strong> a configuração da Tarefa 7 de novo, para medir a variação natural.</li>
-</ol>
-<p>Os prompts e a saída da execução são os mesmos da Tarefa 7. A pergunta principal: com mais esforço ou outra versão, alguma LLM passa a recomendar o selo R, ou o selo D muda?</p>
-
 <h2>Conclusão da Tarefa 7</h2>
 <p>As três LLMs produziram relatórios no formato oficial e encontraram problemas reais no README. Mas divergiram entre si em dois dos quatro selos, erraram detalhes verificáveis (linhas, tamanho do arquivo) e nenhuma reproduziu a decisão do comitê no selo R. A LLM serve como um primeiro revisor útil, desde que cada evidência citada seja conferida no repositório e que a execução seja feita em hardware compatível com o artefato.</p>
+
+<h2>Tarefa 8: o mesmo experimento, repetido e com mais raciocínio</h2>
+<p>Mesmos prompts e mesma saída de execução da Tarefa 7, cada rodada numa conversa nova, no ChatGPT e no Gemini.</p>
+<ul>
+<li><strong>V1, raciocínio ligado:</strong> só no ChatGPT, com o modo "Pensar". A interface do Gemini usada tinha apenas os modos "Auto" e "Ajuda no dia a dia", sem opção de raciocínio.</li>
+<li><strong>V2, outra versão:</strong> só no Gemini, com o modo "Ajuda no dia a dia", no lugar do "Auto" usado na Tarefa 7. O ChatGPT usado não mostrava escolha de versão.</li>
+<li><strong>V3, repetição:</strong> nas duas, a mesma configuração da Tarefa 7 (no Gemini, "Auto"), de novo, para medir a variação natural.</li>
+<li>Os nomes exatos das versões dos modelos por trás de cada modo não ficaram registrados.</li>
+</ul>
+<div class="rolar"><table>
+<thead><tr><th>LLM e rodada</th><th>D</th><th>F</th><th>S</th><th>R</th><th>F após execução</th><th>R após execução</th><th>Iguais ao oficial</th></tr></thead>
+<tbody>
+<tr><td>ChatGPT, Tarefa 7</td><td>Não</td><td>Sim</td><td>Não</td><td>Não</td><td>Sim</td><td>Não</td><td>1 de 4</td></tr>
+<tr><td>ChatGPT, V3 (repetição)</td><td>Não</td><td><strong>Não</strong></td><td>Não</td><td>Não</td><td>Sim</td><td>Não</td><td>1 de 4</td></tr>
+<tr><td>ChatGPT, V1 (Pensar)</td><td>Não</td><td><strong>Não</strong></td><td><strong>Sim</strong></td><td>Não</td><td>Sim</td><td>Não</td><td>2 de 4</td></tr>
+<tr><td>Gemini, Tarefa 7</td><td>Não</td><td>Sim</td><td>Sim</td><td>Não</td><td>Sim</td><td>Não</td><td>2 de 4</td></tr>
+<tr><td>Gemini, V3 (repetição, Auto)</td><td>Não</td><td>Sim</td><td><strong>Não</strong></td><td>Não</td><td><strong>Não</strong></td><td>Não</td><td>0 de 4</td></tr>
+<tr><td>Gemini, V2 (Ajuda no dia a dia)</td><td>Não</td><td>Sim</td><td>Sim</td><td>Não</td><td>Sim</td><td>Não</td><td>2 de 4</td></tr>
+<tr><td><strong>Oficial, SBSeg 2024</strong></td><td>Sim</td><td>Sim</td><td>Sim</td><td>Sim</td><td></td><td></td><td></td></tr>
+</tbody></table></div>
+<p>Em negrito, as decisões que mudaram em relação à Tarefa 7. "Iguais ao oficial" conta D e S da análise e F e R depois da execução.</p>
+
+<h2>O que a Tarefa 8 mostrou</h2>
+<ul>
+<li><strong>O que ficou estável:</strong> nas seis rodadas, as duas LLMs negaram os selos D e R, ao contrário do comitê. Depois da execução, cinco das seis deram o selo F.</li>
+<li><strong>O que mudou só por repetir:</strong> com o mesmo texto e a mesma configuração, o Gemini negou o S e o F (após execução) que tinha dado na Tarefa 7, e o ChatGPT negou o F na análise. As duas declararam entre 85% e 95% de confiança nas duas direções: a confiança declarada não indica se a resposta vai se repetir.</li>
+<li><strong>O selo S oscilou:</strong> no Gemini foi sim (Tarefa 7), não (V3) e sim (V2); no ChatGPT, não, não e sim (V1).</li>
+<li><strong>Efeito do raciocínio (V1, ChatGPT):</strong> resposta mais longa, com mais fontes. Ele notou que a biblioteca <code>pytz</code> está no <code>requirements.txt</code> mas falta na lista de dependências do README, o que conferi e é verdade. Mas o raciocínio não mudou os selos D e R e não acabou com os erros de linha: a condição <code>f1 == 0.0</code> está na linha 191 do <code>IWSHAP.py</code>, e ele disse 174.</li>
+<li><strong>Outra versão (V2, Gemini):</strong> o modo "Ajuda no dia a dia" repetiu exatamente as decisões do Gemini na Tarefa 7, enquanto a repetição no "Auto" (V3) divergiu. Também errou a linha, dizendo 145.</li>
+<li><strong>Possível erro no artigo:</strong> na V3 e na V1, o ChatGPT apontou que o artigo do método informa 16 características de 688, o que dá 97,7% de redução, e não os 99,17% citados. Isso bate com o log do repositório (16 de 688). Não foi conferido no PDF.</li>
+<li><strong>Problemas de processo:</strong> na V3, a primeira mensagem com a execução foi enviada sem a saída do Colab. As duas LLMs pediram os dados em vez de inventar números, um bom comportamento. A V1 do ChatGPT foi refeita numa conversa nova, porque a segunda mensagem foi enviada antes de a primeira resposta terminar.</li>
+</ul>
+
+<h2>Conclusão da Tarefa 8</h2>
+<p>Repetir a mesma avaliação foi tão revelador quanto mudar o modelo: a mesma LLM, com o mesmo texto, mudou de decisão em um ou dois selos e continuou se dizendo muito confiante. Ligar o raciocínio no ChatGPT deixou a resposta mais fundamentada, e trocar o modo do Gemini não piorou o resultado, mas nenhuma das duas mudanças alterou as decisões mais importantes (D e R). Para usar uma LLM como revisora de artefatos, é preciso rodar mais de uma vez, olhar a divergência entre as rodadas e conferir cada evidência no repositório.</p>
 </main>
 <script type="module">
 import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
